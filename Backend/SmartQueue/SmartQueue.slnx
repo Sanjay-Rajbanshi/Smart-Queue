@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SmartQueue.Application/SmartQueue.Application.csproj" />
+  <Project Path="SmartQueue.Domain/SmartQueue.Domain.csproj" />
+  <Project Path="SmartQueue.Infrastructure/SmartQueue.Infrastructure.csproj" />
+  <Project Path="SmartQueue/SmartQueue.API.csproj" />
+</Solution>

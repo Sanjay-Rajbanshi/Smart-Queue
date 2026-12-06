@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <dimen name="screen_padding">40dp</dimen>
+    <dimen name="section_spacing">28dp</dimen>
+    <dimen name="heading_size">32sp</dimen>
+    <dimen name="body_size">17sp</dimen>
+    <dimen name="button_height">60dp</dimen>
+    <dimen name="logo_size">52dp</dimen>
+
+</resources>
