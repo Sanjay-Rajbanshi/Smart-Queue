@@ -22,3 +22,16 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Angular / Node
+Frontend/node_modules/
+Frontend/.angular/
+Frontend/dist/
+Frontend/.eslintcache
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+
