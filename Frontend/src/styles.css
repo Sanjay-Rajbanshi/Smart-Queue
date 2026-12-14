@@ -1,0 +1,64 @@
+:root {
+  --sq-navy-900: #0f2942;
+  --sq-blue-600: #2563eb;
+  --sq-bg: #f4f7fb;
+  --sq-surface: #ffffff;
+  --sq-border: #dbe3ee;
+  --sq-text: #0f172a;
+  --sq-text-muted: #64748b;
+  --sq-radius-sm: 6px;
+  --sq-radius-md: 10px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--sq-bg);
+  color: var(--sq-text);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--sq-blue-600);
+  text-decoration: none;
+}
+
+.sq-card {
+  background: var(--sq-surface);
+  border: 1px solid var(--sq-border);
+  border-radius: var(--sq-radius-md);
+  padding: 1.25rem;
+}
+
+.sq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sq-radius-sm);
+  border: 1px solid var(--sq-border);
+  background: var(--sq-surface);
+  color: var(--sq-text);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sq-muted {
+  color: var(--sq-text-muted);
+  font-size: 0.9rem;
+}
