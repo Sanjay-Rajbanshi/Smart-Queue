@@ -1,0 +1,232 @@
+
+    <section class="dashboard">
+      <div class="page-heading">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Here's what's happening with your queue today.</p>
+        </div>
+        <div class="date-label">📅 {{ today }}</div>
+      </div>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Total Customers</span>
+            <span class="stat-icon blue">♙</span>
+          </div>
+          <strong>{{ totalCustomers }}</strong>
+          <small>Customers registered today</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Currently Waiting</span>
+            <span class="stat-icon orange">◷</span>
+          </div>
+          <strong>{{ waitingCount }}</strong>
+          <small>Customers in the queue</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Customers Served</span>
+            <span class="stat-icon green">✓</span>
+          </div>
+          <strong>{{ servedCount }}</strong>
+          <small>Successfully completed</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Average Wait Time</span>
+            <span class="stat-icon purple">◴</span>
+          </div>
+          <strong>12 <span class="unit">min</span></strong>
+          <small>Average customer waiting time</small>
+        </article>
+      </section>
+
+      <section class="main-grid">
+        <article class="panel serving-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Currently Serving</h2>
+              <p>Active customer at the counter</p>
+            </div>
+            <span class="live-badge"><i></i> LIVE</span>
+          </div>
+
+          @if (currentCustomer) {
+            <div class="serving-content">
+              <span class="token-label">NOW SERVING</span>
+              <div class="serving-token">{{ currentCustomer.token }}</div>
+              <h3>{{ currentCustomer.name }}</h3>
+              <p>{{ currentCustomer.service }}</p>
+              <div class="counter-label">Counter 01</div>
+            </div>
+
+            <div class="serving-actions">
+              <button class="btn btn-outline" (click)="recall()">
+                ↻ Recall
+              </button>
+              <button class="btn btn-danger" (click)="skip()">
+                Skip
+              </button>
+              <button class="btn btn-success" (click)="complete()">
+                ✓ Complete
+              </button>
+            </div>
+          } @else {
+            <div class="empty-serving">
+              <span>✓</span>
+              <h3>No active customer</h3>
+              <p>Call the next customer to begin serving.</p>
+            </div>
+          }
+
+          <button class="btn btn-primary call-next" (click)="callNext()"
+            [disabled]="!!currentCustomer">
+            + Call Next Customer
+          </button>
+        </article>
+
+        <article class="panel activity-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Queue Overview</h2>
+              <p>Today's queue performance</p>
+            </div>
+            <span class="department-badge">General Service</span>
+          </div>
+
+          <div class="overview-item">
+            <div class="overview-info">
+              <span>Waiting</span>
+              <strong>{{ waitingCount }}</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill waiting-fill"
+                [style.width.%]="waitingPercentage"></div>
+            </div>
+          </div>
+
+          <div class="overview-item">
+            <div class="overview-info">
+              <span>Served</span>
+              <strong>{{ servedCount }}</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill served-fill"
+                [style.width.%]="servedPercentage"></div>
+            </div>
+          </div>
+
+          <div class="overview-item">
+            <div class="overview-info">
+              <span>Skipped</span>
+              <strong>{{ skippedCount }}</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill skipped-fill"
+                [style.width.%]="skippedPercentage"></div>
+            </div>
+          </div>
+
+          <div class="overview-footer">
+            <span>Queue capacity</span>
+            <strong>{{ totalCustomers }} / 50</strong>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel queue-panel">
+        <div class="panel-heading queue-heading">
+          <div>
+            <h2>Live Queue</h2>
+            <p>Monitor and manage customer tokens</p>
+          </div>
+          <button class="btn btn-outline refresh-btn" (click)="refreshQueue()">
+            ↻ Refresh
+          </button>
+        </div>
+
+        <div class="queue-toolbar">
+  <input
+    type="search"
+    class="search-input"
+    placeholder="Search token or customer..."
+    [value]="searchTerm"
+    (input)="onSearchChange($event)"
+  />
+
+  <select
+    class="filter-select"
+    [value]="selectedStatus"
+    (change)="onStatusChange($event)"
+  >
+    <option value="All">All Status</option>
+    <option value="Waiting">Waiting</option>
+    <option value="Serving">Serving</option>
+    <option value="Skipped">Skipped</option>
+  </select>
+</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Waiting Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+             @for (customer of filteredCustomers; track customer.token)  {
+                <tr>
+                  <td><strong class="table-token">{{ customer.token }}</strong></td>
+                  <td>{{ customer.name }}</td>
+                  <td>{{ customer.service }}</td>
+                  <td>{{ customer.time }}</td>
+                  <td>
+                    <span class="status"
+                      [class.waiting]="customer.status === 'Waiting'"
+                      [class.serving]="customer.status === 'Serving'"
+                      [class.skipped]="customer.status === 'Skipped'">
+                      {{ customer.status }}
+                    </span>
+                  </td>
+                  <td>
+  @if (customer.status === 'Waiting') {
+    <button
+      class="table-action call-action"
+      (click)="callCustomer(customer)"
+      [disabled]="!!currentCustomer">
+      Call
+    </button>
+  } @else if (customer.status === 'Serving') {
+    <span class="current-label">Currently Serving</span>
+  } @else {
+    <button
+      class="table-action requeue-action"
+      (click)="requeueCustomer(customer)">
+      Requeue
+    </button>
+  }
+</td>
+                </tr>
+              } @empty {
+                <tr>
+                 <td colspan="6" class="empty-row">
+  No matching customers found.
+</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  

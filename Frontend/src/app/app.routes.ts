@@ -4,6 +4,12 @@ import { AppShell } from './layouts/app-shell/app-shell';
 
 const loadPlaceholder = () =>
   import('./shared/components/placeholder-page/placeholder-page').then((m) => m.PlaceholderPage);
+const loadDashboard = () =>
+  import('./features/dashboard/dashboard').then((m) => m.Dashboard);
+
+const loadQueueManagement = () =>
+  import('./features/queue-management/queue-management')
+    .then((m) => m.QueueManagement);
 
 export const routes: Routes = [
   {
@@ -13,19 +19,22 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: loadPlaceholder,
+        loadComponent: loadDashboard,
         data: {
           title: 'Staff Dashboard',
           description: 'Placeholder route for staff queue overview.',
         },
       },
+
+      
+
       {
-        path: 'queues',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Queue Management',
-          description: 'Placeholder route for queue progression operations.',
-        },
+  path: 'queues',
+  loadComponent: loadQueueManagement,
+  data: {
+    title: 'Queue Management',
+    description: 'Manage customer tokens and queue operations.',
+  },
       },
       {
         path: 'counters',
@@ -58,6 +67,7 @@ export const routes: Routes = [
           title: 'Public Display',
           description: 'Placeholder route for dynamic QR and now-serving boards.',
         },
+        
       },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],

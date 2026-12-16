@@ -1,0 +1,218 @@
+
+<section class="queue-management">
+
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <h1>Queue Management</h1>
+      <p>Manage customer tokens and control queue operations.</p>
+    </div>
+
+    <button class="btn btn-outline refresh-btn" (click)="refreshQueue()">
+      <span>↻</span> Refresh Queue
+    </button>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Total Tokens</span>
+        <span class="stat-icon blue">▦</span>
+      </div>
+      <strong>{{ totalCount }}</strong>
+      <small>Today's registered tokens</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Waiting</span>
+        <span class="stat-icon orange">◷</span>
+      </div>
+      <strong>{{ waitingCount }}</strong>
+      <small>Customers in queue</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Currently Serving</span>
+        <span class="stat-icon green">◉</span>
+      </div>
+      <strong>{{ servingCount }}</strong>
+      <small>Active service tokens</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Completed</span>
+        <span class="stat-icon purple">✓</span>
+      </div>
+      <strong>{{ completedCount }}</strong>
+      <small>Successfully served</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Skipped</span>
+        <span class="stat-icon gray">↷</span>
+      </div>
+      <strong>{{ skippedCount }}</strong>
+      <small>Skipped tokens</small>
+    </div>
+
+  </div>
+
+  <!-- Queue Table -->
+  <div class="panel">
+
+    <div class="panel-heading">
+      <div>
+        <h2>All Queue Tokens</h2>
+        <p>View and manage all customer tokens for today.</p>
+      </div>
+
+      <span class="total-badge">{{ filteredTokens.length }} tokens</span>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="queue-toolbar">
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search token or customer..."
+          [value]="searchTerm"
+          (input)="onSearchChange($event)">
+      </div>
+
+      <select
+        class="filter-select"
+        [value]="selectedStatus"
+        (change)="onStatusChange($event)">
+        <option value="All">All Status</option>
+        <option value="Waiting">Waiting</option>
+        <option value="Serving">Serving</option>
+        <option value="Completed">Completed</option>
+        <option value="Skipped">Skipped</option>
+      </select>
+
+      <select
+        class="filter-select service-filter"
+        [value]="selectedService"
+        (change)="onServiceChange($event)">
+        <option value="All">All Services</option>
+        @for (service of services; track service) {
+          <option [value]="service">{{ service }}</option>
+        }
+      </select>
+
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Customer</th>
+            <th>Service</th>
+            <th>Counter</th>
+            <th>Wait Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (token of filteredTokens; track token.token) {
+            <tr>
+              <td>
+                <strong class="token-number">{{ token.token }}</strong>
+              </td>
+
+              <td class="customer-name">{{ token.name }}</td>
+
+              <td>{{ token.service }}</td>
+
+              <td>{{ token.counter }}</td>
+
+              <td>{{ token.waitTime }}</td>
+
+              <td>
+                <span
+                  class="status"
+                  [class.waiting]="token.status === 'Waiting'"
+                  [class.serving]="token.status === 'Serving'"
+                  [class.completed]="token.status === 'Completed'"
+                  [class.skipped]="token.status === 'Skipped'">
+                  {{ token.status }}
+                </span>
+              </td>
+
+              <td>
+                <div class="action-buttons">
+
+                  @if (token.status === 'Waiting') {
+                    <button
+                      class="table-action call-action"
+                      [disabled]="servingCount > 0"
+                      (click)="callToken(token)">
+                      Call
+                    </button>
+                  }
+
+                  @if (token.status === 'Serving') {
+                    <button
+                      class="table-action recall-action"
+                      (click)="recallToken(token)">
+                      Recall
+                    </button>
+
+                    <button
+                      class="table-action skip-action"
+                      (click)="skipToken(token)">
+                      Skip
+                    </button>
+
+                    <button
+                      class="table-action complete-action"
+                      (click)="completeToken(token)">
+                      Complete
+                    </button>
+                  }
+
+                  @if (token.status === 'Skipped') {
+                    <button
+                      class="table-action requeue-action"
+                      (click)="requeueToken(token)">
+                      Requeue
+                    </button>
+                  }
+
+                  @if (token.status === 'Completed') {
+                    <span class="completed-label">Done</span>
+                  }
+
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-row">
+                No matching queue tokens found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      Showing {{ filteredTokens.length }} of {{ totalCount }} tokens
+    </div>
+
+  </div>
+
+</section>
