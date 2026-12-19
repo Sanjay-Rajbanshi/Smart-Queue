@@ -1,0 +1,114 @@
+
+<div class="sq-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-logo">S</span>
+      <span>
+        <strong>SmartQueue</strong>
+        <small>QUEUE MANAGEMENT</small>
+      </span>
+    </a>
+
+    <div class="nav-section">
+      <span class="nav-heading">WORKSPACE</span>
+
+      <nav aria-label="Main navigation">
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <span class="nav-icon">▦</span>
+          Dashboard
+        </a>
+
+        <a routerLink="/queues" routerLinkActive="active">
+          <span class="nav-icon">☷</span>
+          Queue Management
+        </a>
+
+        <a routerLink="/counters" routerLinkActive="active">
+          <span class="nav-icon">▣</span>
+          Counters
+        </a>
+
+        <a routerLink="/walk-ins" routerLinkActive="active">
+          <span class="nav-icon">＋</span>
+          Walk-In Tokens
+        </a>
+      </nav>
+
+      <span class="nav-heading management-heading">MANAGEMENT</span>
+
+      <nav aria-label="Management navigation">
+        <a routerLink="/admin" routerLinkActive="active">
+          <span class="nav-icon">♙</span>
+          Administration
+        </a>
+
+        <a routerLink="/display" routerLinkActive="active">
+          <span class="nav-icon">▤</span>
+          Public Display
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <span class="help-icon">?</span>
+        <strong>Need help?</strong>
+        <p>Contact your system administrator for assistance.</p>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="avatar">SA</div>
+
+        <div class="user-info">
+          <strong>Staff Account</strong>
+          <small>Administrator</small>
+        </div>
+
+        <span class="user-menu">⋮</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>Workspace</span>
+        <span class="breadcrumb-separator">/</span>
+        <strong>Dashboard</strong>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="branch-selector">
+          <span class="branch-icon">⌖</span>
+
+          <span>
+            <small>BRANCH</small>
+            <strong>Main Branch</strong>
+          </span>
+
+          <span class="chevron">⌄</span>
+        </div>
+
+        <button class="notification-button" aria-label="Notifications">
+          ♧
+          <i></i>
+        </button>
+
+        <div class="topbar-avatar">SA</div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet />
+    </main>
+
+    <footer class="footer">
+      <span>© 2026 SmartQueue. All rights reserved.</span>
+      <span>Staff Management Portal</span>
+    </footer>
+  </div>
+</div>
