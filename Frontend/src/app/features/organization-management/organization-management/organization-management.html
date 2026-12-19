@@ -1,0 +1,305 @@
+
+<div class="organization-page">
+
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <h1>Organization Management</h1>
+      <p>Manage your organization profile and branch locations.</p>
+    </div>
+
+    <button class="btn btn-primary" (click)="openAddForm()">
+      <span>＋</span>
+      Add Branch
+    </button>
+  </div>
+
+  <!-- Organization Profile -->
+  <section class="panel organization-profile">
+    <div class="section-heading">
+      <div>
+        <h2>Organization Profile</h2>
+        <p>Your registered organization information</p>
+      </div>
+      <span class="status-badge active">Registered</span>
+    </div>
+
+    <div class="organization-details">
+      <div class="organization-avatar">A</div>
+
+      <div class="organization-info">
+        <h3>{{ organization.name }}</h3>
+        <span>{{ organization.type }}</span>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="profile-item">
+        <span>Email Address</span>
+        <strong>{{ organization.email }}</strong>
+      </div>
+
+      <div class="profile-item">
+        <span>Contact Number</span>
+        <strong>{{ organization.phone }}</strong>
+      </div>
+
+      <div class="profile-item">
+        <span>Address</span>
+        <strong>{{ organization.address }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistics -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">🏢</div>
+      <div>
+        <span>Total Branches</span>
+        <h2>{{ totalBranches }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <span>Active Branches</span>
+        <h2>{{ activeBranches }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">Ⅱ</div>
+      <div>
+        <span>Inactive Branches</span>
+        <h2>{{ inactiveBranches }}</h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- Branch Management -->
+  <section class="panel branch-panel">
+
+    <div class="section-heading">
+      <div>
+        <h2>Branch Management</h2>
+        <p>Manage locations belonging to your organization.</p>
+      </div>
+
+      <button class="btn btn-outline" (click)="refreshBranches()">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search branch, code, address or manager..."
+          [value]="searchTerm"
+          (input)="onSearchChange($event)"
+        />
+      </div>
+
+      <select
+        class="status-filter"
+        [value]="selectedStatus"
+        (change)="onStatusChange($event)"
+      >
+        <option value="All">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+
+    <!-- Branch Table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Branch</th>
+            <th>Branch Code</th>
+            <th>Address</th>
+            <th>Manager</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (branch of filteredBranches; track branch.id) {
+            <tr>
+              <td>
+                <div class="branch-name">
+                  <div class="branch-avatar">
+                    {{ branch.name.charAt(0) }}
+                  </div>
+                  <strong>{{ branch.name }}</strong>
+                </div>
+              </td>
+
+              <td>
+                <span class="branch-code">{{ branch.code }}</span>
+              </td>
+
+              <td>{{ branch.address }}</td>
+              <td>{{ branch.manager }}</td>
+              <td>{{ branch.phone }}</td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class.active]="branch.status === 'Active'"
+                  [class.inactive]="branch.status === 'Inactive'"
+                >
+                  {{ branch.status }}
+                </span>
+              </td>
+
+              <td>
+                <div class="action-buttons">
+                  <button
+                    class="action-btn edit"
+                    (click)="openEditForm(branch)"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    class="action-btn"
+                    [class.deactivate]="branch.status === 'Active'"
+                    [class.activate]="branch.status === 'Inactive'"
+                    (click)="toggleBranchStatus(branch)"
+                  >
+                    {{ branch.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <span>🏢</span>
+                  <strong>No branches found</strong>
+                  <p>Try changing your search or add a new branch.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      Showing {{ filteredBranches.length }} of {{ totalBranches }} branches
+    </div>
+  </section>
+
+</div>
+
+<!-- Add / Edit Branch Modal -->
+@if (showForm) {
+  <div class="modal-backdrop" (click)="closeForm()">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="branch-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-header">
+        <div>
+          <h2 id="branch-modal-title">
+            {{ editingBranchId !== null ? 'Edit Branch' : 'Add New Branch' }}
+          </h2>
+          <p>Enter the branch information below.</p>
+        </div>
+
+        <button
+          class="close-btn"
+          type="button"
+          aria-label="Close"
+          (click)="closeForm()"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="form-group">
+          <label for="branchName">Branch Name *</label>
+          <input
+            id="branchName"
+            type="text"
+            placeholder="e.g. Kathmandu Main Branch"
+            [value]="form.name"
+            (input)="onFormInputChange('name', $event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="branchCode">Branch Code *</label>
+          <input
+            id="branchCode"
+            type="text"
+            placeholder="e.g. KTM-001"
+            [value]="form.code"
+            (input)="onFormInputChange('code', $event)"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="branchAddress">Branch Address *</label>
+          <input
+            id="branchAddress"
+            type="text"
+            placeholder="Enter complete branch address"
+            [value]="form.address"
+            (input)="onFormInputChange('address', $event)"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="branchPhone">Contact Number *</label>
+            <input
+              id="branchPhone"
+              type="tel"
+              placeholder="Branch phone number"
+              [value]="form.phone"
+              (input)="onFormInputChange('phone', $event)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="branchManager">Branch Manager</label>
+            <input
+              id="branchManager"
+              type="text"
+              placeholder="Manager name"
+              [value]="form.manager"
+              (input)="onFormInputChange('manager', $event)"
+            />
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="closeForm()">
+          Cancel
+        </button>
+
+        <button class="btn btn-primary" (click)="saveBranch()">
+          {{ editingBranchId !== null ? 'Save Changes' : 'Create Branch' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

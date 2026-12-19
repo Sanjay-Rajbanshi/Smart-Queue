@@ -1,0 +1,315 @@
+
+<section class="counter-management">
+
+  <!-- Page Heading -->
+  <div class="page-heading">
+    <div>
+      <h1>Counter Management</h1>
+      <p>Manage service counters, staff assignments and availability.</p>
+    </div>
+
+    <div class="heading-actions">
+      <button class="btn btn-outline" (click)="refreshCounters()">
+        <span>↻</span> Refresh
+      </button>
+
+      <button class="btn btn-primary" (click)="openAddForm()">
+        <span>＋</span> Add Counter
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Total Counters</span>
+        <span class="stat-icon total-icon">▣</span>
+      </div>
+      <h2>{{ totalCounters }}</h2>
+      <span class="stat-description">Registered service counters</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Available</span>
+        <span class="stat-icon available-icon">✓</span>
+      </div>
+      <h2>{{ availableCount }}</h2>
+      <span class="stat-description">Ready to serve customers</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Currently Busy</span>
+        <span class="stat-icon busy-icon">◷</span>
+      </div>
+      <h2>{{ busyCount }}</h2>
+      <span class="stat-description">Currently serving customers</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span class="stat-label">Offline</span>
+        <span class="stat-icon offline-icon">⊘</span>
+      </div>
+      <h2>{{ offlineCount }}</h2>
+      <span class="stat-description">Currently unavailable</span>
+    </div>
+
+  </div>
+
+  <!-- Counter List -->
+  <div class="panel">
+
+    <div class="panel-header">
+      <div>
+        <h2>Service Counters</h2>
+        <p>View and manage all registered counters.</p>
+      </div>
+
+      <span class="counter-count">
+        {{ filteredCounters.length }} counters
+      </span>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="filter-toolbar">
+
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search counter, service or staff..."
+          [value]="searchTerm"
+          (input)="onSearchChange($event)"
+        />
+      </div>
+
+      <select
+        class="filter-select"
+        [value]="selectedStatus"
+        (change)="onStatusChange($event)"
+      >
+        <option value="All">All Status</option>
+        <option value="Available">Available</option>
+        <option value="Busy">Busy</option>
+        <option value="Offline">Offline</option>
+      </select>
+
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>COUNTER</th>
+            <th>SERVICE</th>
+            <th>ASSIGNED STAFF</th>
+            <th>CURRENT TOKEN</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (counter of filteredCounters; track counter.id) {
+            <tr>
+
+              <td>
+                <div class="counter-name">
+                  <span class="counter-symbol">▣</span>
+                  <strong>{{ counter.name }}</strong>
+                </div>
+              </td>
+
+              <td>
+                <span class="service-name">{{ counter.service }}</span>
+              </td>
+
+              <td>
+                <div class="staff-cell">
+                  <span class="staff-avatar">
+                    {{ counter.staff === 'Unassigned'
+                      ? '—'
+                      : counter.staff.charAt(0) }}
+                  </span>
+                  <span>{{ counter.staff }}</span>
+                </div>
+              </td>
+
+              <td>
+                <span class="token-value">{{ counter.currentToken }}</span>
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class.available]="counter.status === 'Available'"
+                  [class.busy]="counter.status === 'Busy'"
+                  [class.offline]="counter.status === 'Offline'"
+                >
+                  <span class="status-dot"></span>
+                  {{ counter.status }}
+                </span>
+              </td>
+
+              <td>
+                <div class="action-buttons">
+
+                  <button
+                    class="action-btn edit-btn"
+                    title="Edit counter"
+                    (click)="openEditForm(counter)"
+                  >
+                    Edit
+                  </button>
+
+                  @if (counter.status !== 'Busy') {
+                    <button
+                      class="action-btn availability-btn"
+                      (click)="toggleAvailability(counter)"
+                    >
+                      {{ counter.status === 'Available'
+                        ? 'Take Offline'
+                        : 'Activate' }}
+                    </button>
+                  }
+
+                  <button
+                    class="action-btn delete-btn"
+                    title="Remove counter"
+                    [disabled]="counter.status === 'Busy'"
+                    (click)="removeCounter(counter)"
+                  >
+                    Remove
+                  </button>
+
+                </div>
+              </td>
+
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-state">
+                <div class="empty-icon">⌕</div>
+                <strong>No counters found</strong>
+                <p>Try changing your search or status filter.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      Showing {{ filteredCounters.length }} of {{ totalCounters }} counters
+    </div>
+
+  </div>
+
+  <!-- Add / Edit Counter Modal -->
+  @if (showForm) {
+    <div class="modal-backdrop" (click)="closeForm()">
+
+      <div
+        class="counter-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="counter-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+
+        <div class="modal-header">
+          <div>
+            <h2 id="counter-modal-title">
+              {{ editingCounterId !== null ? 'Edit Counter' : 'Add New Counter' }}
+            </h2>
+            <p>
+              {{ editingCounterId !== null
+                ? 'Update counter information and assignments.'
+                : 'Enter the details to register a new counter.' }}
+            </p>
+          </div>
+
+          <button
+            class="modal-close"
+            aria-label="Close"
+            (click)="closeForm()"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="modal-body">
+
+          <div class="form-group">
+            <label for="counterName">Counter Name</label>
+            <input
+              id="counterName"
+              type="text"
+              placeholder="e.g. Counter 06"
+              [value]="form.name"
+              (input)="onFormInputChange('name', $event)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="counterService">Assigned Service</label>
+            <select
+              id="counterService"
+              [value]="form.service"
+              (change)="onFormInputChange('service', $event)"
+            >
+              @for (service of services; track service) {
+                <option [value]="service">{{ service }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="counterStaff">Assigned Staff</label>
+            <select
+              id="counterStaff"
+              [value]="form.staff"
+              (change)="onFormInputChange('staff', $event)"
+            >
+              @for (staff of staffMembers; track staff) {
+                <option [value]="staff">{{ staff }}</option>
+              }
+            </select>
+          </div>
+
+          @if (editingCounterId === null) {
+            <div class="form-group">
+              <label for="counterStatus">Initial Status</label>
+              <select
+                id="counterStatus"
+                [value]="form.status"
+                (change)="onFormInputChange('status', $event)"
+              >
+                <option value="Available">Available</option>
+                <option value="Offline">Offline</option>
+              </select>
+            </div>
+          }
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" (click)="closeForm()">
+            Cancel
+          </button>
+
+          <button class="btn btn-primary" (click)="saveCounter()">
+            {{ editingCounterId !== null ? 'Save Changes' : 'Create Counter' }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</section>

@@ -11,6 +11,14 @@ const loadQueueManagement = () =>
   import('./features/queue-management/queue-management')
     .then((m) => m.QueueManagement);
 
+    const loadCounterManagement = () =>
+  import('./features/counter-management/counter-management')
+    .then((m) => m.CounterManagement);
+
+    const loadOrganizationManagement = () =>
+  import('./features/organization-management/organization-management/organization-management')
+    .then((m) => m.OrganizationManagement);
+
 export const routes: Routes = [
   {
     path: '',
@@ -38,10 +46,10 @@ export const routes: Routes = [
       },
       {
         path: 'counters',
-        loadComponent: loadPlaceholder,
+        loadComponent: loadCounterManagement,
         data: {
           title: 'Counter Management',
-          description: 'Placeholder route for counter sessions and assignments.',
+    description: 'Manage service counters and staff assignments.',
         },
       },
       {
@@ -54,11 +62,11 @@ export const routes: Routes = [
       },
       {
         path: 'admin',
-        loadComponent: loadPlaceholder,
-        data: {
-          title: 'Organization Administration',
-          description: 'Placeholder route for branches, services, staff, and permissions.',
-        },
+         loadComponent: loadOrganizationManagement,
+  data: {
+    title: 'Organization Management',
+    description: 'Manage your organization profile and branch locations.',
+  },
       },
       {
         path: 'display',
